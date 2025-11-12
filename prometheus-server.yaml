@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    meta.helm.sh/release-name: prometheus
+    meta.helm.sh/release-namespace: monitoring
+  creationTimestamp: "2025-08-19T07:37:06Z"
+  finalizers:
+  - service.kubernetes.io/load-balancer-cleanup
+  labels:
+    app.kubernetes.io/component: server
+    app.kubernetes.io/instance: prometheus
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: prometheus
+    app.kubernetes.io/part-of: prometheus
+    app.kubernetes.io/version: v3.5.0
+    helm.sh/chart: prometheus-27.30.0
+  name: prometheus-server
+  namespace: monitoring
+  resourceVersion: "4454124"
+  uid: b07f4e7c-420e-4c67-84fe-f0045f38c0c9
+spec:
+  allocateLoadBalancerNodePorts: true
+  clusterIP: 172.20.205.142
+  clusterIPs:
+  - 172.20.205.142
+  externalTrafficPolicy: Cluster
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: http
+    nodePort: 32367
+    port: 80
+    protocol: TCP
+    targetPort: 9090
+  selector:
+    app.kubernetes.io/component: server
+    app.kubernetes.io/instance: prometheus
+    app.kubernetes.io/name: prometheus
+  sessionAffinity: None
+  type: LoadBalancer
+status:
+  loadBalancer:
+    ingress:
+    - hostname: ab07f4e7c420e4c6784fef0045f38c0c-105299627.ap-northeast-2.elb.amazonaws.com

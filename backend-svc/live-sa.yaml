@@ -1,0 +1,10 @@
+# arn role 연결
+# 다이나모 db 권한, ivs 권한
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: live-svc-sa
+  namespace: live
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::927701869708:role/dynamoDB_Access

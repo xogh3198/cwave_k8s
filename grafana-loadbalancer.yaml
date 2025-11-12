@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    meta.helm.sh/release-name: grafana
+    meta.helm.sh/release-namespace: monitoring
+  creationTimestamp: "2025-08-22T07:11:47Z"
+  finalizers:
+  - service.kubernetes.io/load-balancer-cleanup
+  labels:
+    app.kubernetes.io/instance: grafana
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: grafana
+    app.kubernetes.io/version: 12.1.0
+    helm.sh/chart: grafana-9.3.3
+  name: grafana
+  namespace: monitoring
+  resourceVersion: "4504242"
+  uid: b9bd5e9f-dbc8-4e58-8ad7-9159bd7fb4fb
+spec:
+  allocateLoadBalancerNodePorts: true
+  clusterIP: 172.20.117.121
+  clusterIPs:
+  - 172.20.117.121
+  externalTrafficPolicy: Cluster
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: service
+    nodePort: 31728
+    port: 80
+    protocol: TCP
+    targetPort: 3000
+  selector:
+    app.kubernetes.io/instance: grafana
+    app.kubernetes.io/name: grafana
+  sessionAffinity: None
+  type: LoadBalancer
+status:
+  loadBalancer:
+    ingress:
+    - hostname: ab9bd5e9fdbc84e588ad79159bd7fb4f-1476271240.ap-northeast-2.elb.amazonaws.com

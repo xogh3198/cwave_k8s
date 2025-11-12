@@ -1,0 +1,67 @@
+replicaCount: 6
+image:
+  repository: 927701869708.dkr.ecr.ap-northeast-2.amazonaws.com/ticket-svc
+  tag: 1.0.0-5243577 # GitOps라면 CI가 이 값을 바꾸는 PR을 생성
+  pullPolicy: IfNotPresent
+serviceAccount:
+  name: msk-sa
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+ingress:
+  enabled: true
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: "" # 도메인이 없으면 생략 가능 (클러스터 내부 라우팅만)
+      paths:
+        - path: /api/tickets
+          pathType: Prefix
+          service:
+            name: ticket-svc-prod
+            port: 80
+        - path: /api/users
+          pathType: Prefix
+          service:
+            name: ticket-svc-prod
+            port: 80
+  tls: [] # 필요 시 예: [{ secretName: my-tls, hosts: ["example.com"] }]
+env:
+  PORT: "8080"
+  DB_HOST: ticket-db-prod.c34a8eq2wrxa.ap-northeast-2.rds.amazonaws.com
+  DB_PORT: "5432"
+  DB_USER: postgres
+  DB_NAME: app
+  DB_SSLMODE: require
+  KAFKA_BOOTSTRAP_SERVER: boot-akpdmiwy.c3.kafka-serverless.ap-northeast-2.amazonaws.com:9098
+  AWS_REGION: ap-northeast-2
+  REDIS_ENDPOINT: clustercfg.ticket-svc-cache.yok883.apn2.cache.amazonaws.com:6379
+  REDIS_TLS: "true"
+  AWS_EC2_METADATA_DISABLED: "true"
+secretRefs:
+  dbPassword:
+    secretName: ticket-svc-secret
+    key: DB_PASSWORD
+resources:
+  limits:
+    cpu: 1500m
+    memory: 512Mi
+  requests:
+    cpu: 200m
+    memory: 128Mi
+nodeSelector: {}
+tolerations: []
+affinity: {}
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 75
+  targetMemoryUtilizationPercentage: 75
+secret:
+  enabled: true
+  name: ticket-svc-secret
+  namespace: ticket
+  data:
+    DB_PASSWORD: cG9zdGdyZXM=

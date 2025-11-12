@@ -1,0 +1,62 @@
+# kafka-exporter.yaml (최종 수정안)
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kafka-exporter-sa
+  namespace: reserve
+  annotations:
+    eks.amazonaws.com/role-arn: "arn:aws:iam::927701869708:role/MSKKafkaExporterRole" # 실제 ARN으로 교체
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-exporter
+  namespace: reserve
+  labels:
+    app: kafka-exporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kafka-exporter
+  template:
+    metadata:
+      labels:
+        app: kafka-exporter
+      annotations:
+        prometheus.io/scrape: 'true'
+        prometheus.io/port: '9308'
+        prometheus.io/path: '/metrics'
+    spec:
+      serviceAccountName: kafka-exporter-sa
+      containers:
+      - name: kafka-exporter
+        # vvvvvv ❗❗❗ 여기가 핵심 수정 사항입니다 ❗❗❗ vvvvvv
+        # AWS MSK IAM을 지원하는 다른 버전의 이미지로 변경합니다.
+        image: ghcr.io/aws/aws-msk-kafka-exporter:latest
+        # ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        ports:
+        - containerPort: 9308
+        env:
+        - name: KAFKA_BROKER
+          value: "boot-akpdmiwy.c3.kafka-serverless.ap-northeast-2.amazonaws.com:9098"
+        args:
+          - "--kafka.server=$(KAFKA_BROKER)"
+          - "--sasl.enabled"
+          - "--sasl.mechanism=AWS_MSK_IAM"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-exporter
+  namespace: reserve
+  labels:
+    app: kafka-exporter
+spec:
+  selector:
+    app: kafka-exporter
+  ports:
+  - name: http-metrics
+    port: 9308
+    targetPort: 9308

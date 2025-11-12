@@ -1,0 +1,102 @@
+replicaCount: 2
+deployment:
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "8080"
+    prometheus.io/path: /metrics
+image:
+  repository: 927701869708.dkr.ecr.ap-northeast-1.amazonaws.com/reserve-svc
+  tag: 1.1.7-a8f0bf4
+  pullPolicy: IfNotPresent
+serviceAccount:
+  create: true
+  name: msk-sa
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+ingress:
+  enabled: true
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: "" # 도메인 없음 → host 키는 비워두거나 아예 생략 가능
+      paths:
+        - path: /api/reservations
+          pathType: Prefix
+          service:
+            name: reserve-svc-dr
+            port: 80
+        - path: /api/performances
+          pathType: Prefix
+          service:
+            name: reserve-svc-dr
+            port: 80
+        - path: /api/payments
+          pathType: Prefix
+          service:
+            name: reserve-svc-dr
+            port: 80
+        - path: /api/create
+          pathType: Prefix
+          service:
+            name: reserve-svc-dr
+            port: 80
+        - path: /api/queue
+          pathType: Prefix
+          service:
+            name: reserve-svc-dr
+            port: 80
+        - path: /api/schedules
+          pathType: Prefix
+          service:
+            name: reserve-svc-dr
+            port: 80
+  tls: []
+env:
+  SERVER_PORT: 8080
+  SPRING_DATASOURCE_URL: dr-aurora-cluster-1.cluster-ro-cxioa02ccivi.ap-northeast-1.rds.amazonaws.com
+  SPRING_DATASOURCE_USERNAME: taeho
+  SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+  SPRING_KAFKA_BOOTSTRAP_SERVERS:
+  SPRING_KAFKA_PROPERTIES_SECURITY_PROTOCOL: SASL_SSL
+  SPRING_KAFKA_PROPERTIES_SASL_MECHANISM: AWS_MSK_IAM
+  SPRING_KAFKA_PROPERTIES_SASL_JAAS_CONFIG: software.amazon.msk.auth.iam.IAMLoginModule required;
+  SPRING_KAFKA_PROPERTIES_SASL_CLIENT_CALLBACK_HANDLER_CLASS: software.amazon.msk.auth.iam.IAMClientCallbackHandler
+  SPRING_KAFKA_PRODUCER_VALUE_SERIALIZER: org.springframework.kafka.support.serializer.JsonSerializer
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: https://cognito-idp.ap-northeast-2.amazonaws.com/ap-northeast-2_gNxNhWTj5
+secretRefs:
+  dbPassword:
+    secretName: reserve-svc-secret
+    key: spring.datasource.password
+  awsAccessKey:
+    secretName: aws-credentials-secret
+    key: aws_access_key_id
+  awsSecretAccessKey:
+    secretName: aws-credentials-secret
+    key: aws_secret_access_key
+resources: {}
+#  limits:
+#    cpu: 500m
+#    memory: 512Mi
+#  requests:
+#    cpu: 100m
+#    memory: 128Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+autoscaling:
+  enabled: false
+secret:
+  namespace: reserve
+secrets:
+  - name: reserve-svc-secret
+    enabled: true
+    data:
+      spring.datasource.password: cXdlcjEyMzQ=
+  - name: aws-credentials-secret
+    enabled: true
+    data:
+      aws_access_key_id: ""
+      aws_secret_access_key: ""

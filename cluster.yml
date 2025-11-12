@@ -1,0 +1,42 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: cgvcgv # 생성할 클러스터의 이름
+  region: ap-northeast-2  # 리전 (서울)
+  version: "1.31"         # 쿠버네티스 버전
+
+vpc:
+  id: "vpc-067d166d0ff195e99"  # 👈 사용하려는 VPC의 ID로 변경하세요.
+  subnets:
+    public:
+      ap-northeast-2a:
+        id: "subnet-0035d758824bcf9ea" #  main-subnet-01-pub
+      ap-northeast-2b:
+        id: "subnet-009f6f7ee76e899d3" # main-subnet-02-pub
+    private:
+      ap-northeast-2a:
+        id: "subnet-07de46e0cd2b60e03" # main-subnet-01-pri
+      ap-northeast-2b:
+        id: "subnet-054e807fdd92b9e1c" # main-subnet-02-pri
+  clusterEndpoints:
+      publicAccess:  true
+      privateAccess: true
+  
+managedNodeGroups:
+  - name: nodegroup # 노드 그룹의 이름
+    instanceType: t3.medium # EC2 인스턴스 타입
+    desiredCapacity: 2      # 처음 생성할 노드(EC2) 개수
+    minSize: 1              # 최소 노드 개수
+    maxSize: 3              # 최대 노드 개수
+
+    privateNetworking: true
+
+    ssh:
+      allow: true
+      publicKeyName: qlover 
+
+# 오토모드 활성화 
+# autoModeConfig:
+#   enabled: true
+#   nodePools: ["general-purpose"]

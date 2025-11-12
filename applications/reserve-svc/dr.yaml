@@ -1,0 +1,19 @@
+# infra-repo/apps/ticket-svc-prod.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: reserve-svc-dr
+  namespace: argocd
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: reserve
+  source:
+    repoURL: https://github.com/cloudwave-CGV/k8s
+    targetRevision: main
+    path: charts/reserve-svc
+    helm:
+      valueFiles:
+        - ../../envs/dr/reserve-svc-values.yaml
+  syncPolicy: {}

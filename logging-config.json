@@ -1,0 +1,6 @@
+{
+  "ResourceArn": "arn:aws:wafv2:us-east-1:927701869708:global/webacl/cloudfront-waf/67bf8b71-e7b3-438a-ac5f-a5ad18da6749",
+  "LogDestinationConfigs": [
+    "arn:aws:firehose:us-east-1:927701869708:deliverystream/PUT-S3-0ZW3m"
+  ]
+}

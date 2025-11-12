@@ -1,0 +1,51 @@
+replicaCount: 2
+
+image:
+  repository: public.ecr.aws/e0m9m1w6/ticket-svc
+  tag: "latest"           # GitOps라면 CI가 이 값을 바꾸는 PR을 만듭니다.
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  create: true
+  name: msk-sa
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+ingress:
+  enabled: false
+
+env:
+  PORT: "8080"
+  DB_HOST: "ticket-db-prod.c34a8eq2wrxa.ap-northeast-2.rds.amazonaws.com"
+  DB_PORT: "5432"
+  DB_USER: "postgres"
+  DB_NAME: "app"
+  DB_SSLMODE: "require"
+  KAFKA_BOOTSTRAP_SERVER: "boot-akpdmiwy.c3.kafka-serverless.ap-northeast-2.amazonaws.com:9098"
+  AWS_REGION: "ap-northeast-2"
+  REDIS_ENDPOINT: "clustercfg.ticket-svc-cache.yok883.apn2.cache.amazonaws.com:6379"
+  REDIS_TLS: "true"
+  AWS_EC2_METADATA_DISABLED: "true"
+
+secretRefs:
+  dbPassword:
+    secretName: "ticket-svc-secret"
+    key: "DB_PASSWORD"
+
+resources: {}
+#  limits:
+#    cpu: 500m
+#    memory: 512Mi
+#  requests:
+#    cpu: 100m
+#    memory: 128Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+autoscaling: 
+  enabled: false

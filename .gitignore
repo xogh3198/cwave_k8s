@@ -1,0 +1,31 @@
+.DS_Store
+._.DS_Store
+**/.DS_Store
+**/._.DS_Store
+karpenter/aswdad
+karpenter/test.yml
+
+.env
+.env.*
+
+# 비밀 값이 포함될 수 있는 Helm Values 파일
+*secret*.yaml
+*secrets.yaml
+*_secrets.yaml
+
+# AWS/GCP/SSH 키
+*.pem
+*.key
+credentials.json
+aws_credentials
+
+# Terraform 상태 파일
+.terraform/
+*.tfstate
+*.tfstate.backup
+
+# macOS / Windows 시스템 파일
+.DS_Store
+Thumbs.db**/secrets/*.yaml
+**/*secret*.yml
+.env

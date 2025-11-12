@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: msk-sa
+  namespace: ticket
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: msk-sa
+  namespace: reserve

@@ -1,0 +1,20 @@
+# argocd/projects/prod-project.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: dr
+  namespace: argocd
+spec:
+  sourceRepos:
+    - 'https://github.com/cloudwave-CGV/k8s'   # 허용 리포
+  destinations:
+    - namespace: ticket
+      name: dr                               # 등록한 클러스터 이름
+    - namespace: reserve
+      name: dr
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'
+  namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'

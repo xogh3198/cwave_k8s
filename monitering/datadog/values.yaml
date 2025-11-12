@@ -1,0 +1,20 @@
+datadog:
+  site: ap1.datadoghq.com # 계정 리전에 맞게 조정
+  existingSecret: datadog-secret
+  clusterName: cgvcgv # kube_cluster_name을 확정
+  tags:
+    - cluster: cgvcgv # 일부 화면/팩의 legacy facet 호환을 위해 추가
+  kubeStateMetricsCore:
+    enabled: true
+  kubelet:
+    tlsVerify: false # kubelet 인증서 이슈 시 임시
+  containerCollectAll: true
+  logs:
+    enabled: true
+    containerCollectAll: true
+
+clusterAgent:
+  enabled: true
+
+orchestratorExplorer:
+  enabled: true

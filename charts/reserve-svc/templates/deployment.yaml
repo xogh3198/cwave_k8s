@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Values.secret.namespace }}
+  {{- with .Values.deployment.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      containers:
+      - name: {{ .Release.Name }}
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.service.targetPort }}
+        env:
+          - name: SERVER_PORT
+            value: {{ .Values.env.SERVER_PORT | quote }}
+
+          - name: SPRING_DATASOURCE_URL
+            value: {{ .Values.env.SPRING_DATASOURCE_URL | quote }}
+          - name: SPRING_DATASOURCE_USERNAME
+            value: {{ .Values.env.SPRING_DATASOURCE_USERNAME | quote }}
+          - name: SPRING_DATASOURCE_DRIVER_CLASS_NAME
+            value: {{ .Values.env.SPRING_DATASOURCE_DRIVER_CLASS_NAME | quote }}
+
+          - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+            value: {{ .Values.env.SPRING_KAFKA_BOOTSTRAP_SERVERS | quote }}
+          - name: SPRING_KAFKA_PROPERTIES_SECURITY_PROTOCOL
+            value: {{ .Values.env.SPRING_KAFKA_PROPERTIES_SECURITY_PROTOCOL | quote }}
+          - name: SPRING_KAFKA_PROPERTIES_SASL_MECHANISM
+            value: {{ .Values.env.SPRING_KAFKA_PROPERTIES_SASL_MECHANISM | quote }}
+          - name: SPRING_KAFKA_PROPERTIES_SASL_JAAS_CONFIG
+            value: {{ .Values.env.SPRING_KAFKA_PROPERTIES_SASL_JAAS_CONFIG | quote }}
+          - name: SPRING_KAFKA_PROPERTIES_SASL_CLIENT_CALLBACK_HANDLER_CLASS
+            value: {{ .Values.env.SPRING_KAFKA_PROPERTIES_SASL_CLIENT_CALLBACK_HANDLER_CLASS | quote }}
+          - name: SPRING_KAFKA_PRODUCER_VALUE_SERIALIZER
+            value: {{ .Values.env.SPRING_KAFKA_PRODUCER_VALUE_SERIALIZER | quote }}
+
+          - name: SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI
+            value: {{ .Values.env.SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI | quote }}
+
+          - name: AWS_ACCESS_KEY_ID
+            valueFrom:
+              secretKeyRef:
+                name: {{ .Values.secretRefs.awsAccessKey.secretName }}
+                key: {{ .Values.secretRefs.awsAccessKey.key }}
+
+          - name: AWS_SECRET_ACCESS_KEY
+            valueFrom:
+              secretKeyRef:
+                name: {{ .Values.secretRefs.awsSecretAccessKey.secretName }}
+                key: {{ .Values.secretRefs.awsSecretAccessKey.key }}
+
+        {{- if .Values.probes.startup.enabled }}
+        startupProbe:
+          httpGet:
+            path: {{ .Values.probes.startup.path | default "/actuator/health" }}
+            port: {{ .Values.probes.startup.port | default .Values.service.targetPort }}
+            scheme: {{ .Values.probes.startup.scheme | default "HTTP" }}
+          # startupProbe는 초기 지연 대신 "기간 = periodSeconds * failureThreshold"로 대기합니다.
+          periodSeconds: {{ .Values.probes.startup.periodSeconds | default 5 }}
+          timeoutSeconds: {{ .Values.probes.startup.timeoutSeconds | default 1 }}
+          failureThreshold: {{ .Values.probes.startup.failureThreshold | default 60 }} # 총 5분 대기 (5s * 60)
+        {{- end }}
+
+        {{- if .Values.resources }}
+        resources:
+          {{- toYaml .Values.resources | nindent 12 }}
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
